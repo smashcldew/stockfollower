@@ -1,15 +1,23 @@
 # StockFollower（台股追蹤桌面介面）
 
+**版本：v0.1.0（開發中）**
+
 本專案是台股研究與追蹤工具，提供桌面 GUI。個股收盤、日線、均線及報告支援證交所（TWSE）上市股票與櫃買中心（TPEx）上櫃股票，依代號自動選擇資料來源，例如 `2330` 與 `6274`。排行榜目前涵蓋 TWSE 上市個股。興櫃股票尚未支援。
 
 > 本工具僅供資訊整理與研究輔助，不構成投資建議。公開資料可能延遲、缺漏或修正，使用前請自行核對。
 
 ## 快速開始
 
+需要 Python 3.11 以上。
+
 ```powershell
-cd D:\_se\HW3
-python -m stockfollower
+git clone https://github.com/smashcldew/stockfollower.git
+cd stockfollower
+py -m pip install -r requirements.txt
+py -m stockfollower
 ```
+
+如果沒有 `py` 指令，把 `py` 換成 `python`。
 
 啟動 GUI 時，會先清除 `data/cache/` 中本程式的 `twse_*.json` 與 `tpex_*.json` 快取，再於查詢時向官方公開 API 下載資料。同一次使用期間會重用快取；可勾選 `Refresh cache` 強制更新。TPEx 歷史行情的成交量由官方的「張」換算成「股」，精度依來源資料而定。
 
@@ -20,7 +28,7 @@ python -m stockfollower
 - `quotes`：每日報價摘要，欄位為 `symbol`、`name`、`market`、`trade_date`、`close`、`change`、`change_percent`、`volume`、`industry`，以 `(symbol, trade_date)` 為主鍵。
 - `daily_bars`：完整日線 OHLC，欄位為 `symbol`、`trade_date`、`open`、`high`、`low`、`close`、`volume`、`change`，以 `(symbol, trade_date)` 為主鍵。
 
-只有個股查詢（搜尋）會動用資料庫；排行榜查詢不會。價格以字串保存以保留 `Decimal` 精度，重複查詢相同代號與日期會覆寫（upsert）。
+只有個股查詢（搜尋）會動用資料庫：以該股最後一個交易日為日期，存入當日報價與整段日線；排行榜查詢不會寫入資料庫。價格以字串保存以保留 `Decimal` 精度，重複查詢相同代號與日期會覆寫（upsert）。
 
 ### 資料來源判斷（現場 vs 資料庫）
 
@@ -48,6 +56,16 @@ GUI 左側為個股區（70%），右側為排行榜區（30%），視窗縮放�
 - 下方長條圖：各產業當日平均漲跌幅，由強到弱排序，紅漲綠跌（台股慣例）。
 
 指標計算在 `stockfollower/dashboard.py` 的 `market_breadth()` 與 `industry_changes()`（純函式、可測試），繪圖沿用現有的 provider 與主執行緒佇列機制。圖表中文字型會自動挑選系統可用的字型（如微軟正黑體）。
+
+## 使用技術
+
+`Python` `Tkinter` `SQLite` `Matplotlib`
+
+## 測試
+
+```powershell
+py -m pytest -q
+```
 
 ## 下一階段
 
